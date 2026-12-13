@@ -7,6 +7,7 @@ use Erp\Controller\BomController;
 use Erp\Controller\CustomerController;
 use Erp\Controller\DashboardController;
 use Erp\Controller\InventoryController;
+use Erp\Controller\InventoryExportController;
 use Erp\Controller\MaterialController;
 use Erp\Controller\PlanningController;
 use Erp\Controller\PurchaseController;
@@ -30,6 +31,8 @@ use Erp\Customer\CustomerService;
 use Erp\Customer\InMemoryCustomerRepository;
 use Erp\Customer\PdoCustomerRepository;
 use Erp\Database\Database;
+use Erp\Export\InMemoryInventoryExportData;
+use Erp\Export\PdoInventoryExportData;
 use Erp\Http\NativeRedirector;
 use Erp\Inventory\InMemoryInventoryTransactionRepository;
 use Erp\Inventory\InventoryService;
@@ -78,6 +81,7 @@ $warehouseService = null;
 $customerService = null;
 $supplierService = null;
 $inventoryService = null;
+$inventoryExportData = null;
 $bomService = null;
 $purchaseService = null;
 $salesOrderService = null;
@@ -85,6 +89,7 @@ $workOrderService = null;
 $databaseConfig = dirname(__DIR__) . '/config/database.php';
 if (is_file($databaseConfig)) {
     $pdo = Database::fromConfigFile($databaseConfig);
+    $inventoryExportData = new PdoInventoryExportData($pdo);
     $userRepository = new PdoUserRepository($pdo);
     $authService = new AuthService($userRepository);
     $materialRepository = new PdoMaterialRepository($pdo);
@@ -141,6 +146,8 @@ $salesOrders = new SalesOrderController($salesOrderService, $customerService, $m
 $purchases = new PurchaseController($purchaseService, $materialService, $warehouseService, $inventoryService, $session, $redirector, $supplierService);
 $workOrders = new WorkOrderController($workOrderService, $bomService, $warehouseService, $inventoryService, $session, $redirector);
 $inventory = new InventoryController($inventoryService, $materialService, $warehouseService, $session, $redirector);
+$inventoryExportData ??= new InMemoryInventoryExportData($materialService, $warehouseService, $inventoryService);
+$inventoryExport = new InventoryExportController($inventoryExportData, $session, $redirector);
 $shortageService = new MaterialShortageService($workOrderService, $inventoryService);
 $planning = new PlanningController(
     $shortageService,
@@ -160,11 +167,13 @@ $router->get('/users', [$users, 'index']);
 $router->post('/users', [$users, 'store']);
 $router->post('/users/status', [$users, 'status']);
 $router->get('/materials', [$materials, 'index']);
+$router->get('/materials/export', [$inventoryExport, 'materials']);
 $router->post('/materials', [$materials, 'store']);
 $router->get('/materials/edit', [$materials, 'edit']);
 $router->post('/materials/update', [$materials, 'update']);
 $router->post('/materials/status', [$materials, 'status']);
 $router->get('/warehouses', [$warehouses, 'index']);
+$router->get('/warehouses/export', [$inventoryExport, 'warehouses']);
 $router->post('/warehouses', [$warehouses, 'store']);
 $router->get('/warehouses/edit', [$warehouses, 'edit']);
 $router->post('/warehouses/update', [$warehouses, 'update']);
@@ -198,6 +207,7 @@ $router->post('/planning/purchase-suggestions/convert', [$planning, 'convertPurc
 $router->get('/inventory', [$inventory, 'index']);
 $router->post('/inventory', [$inventory, 'store']);
 $router->get('/inventory/balances', [$inventory, 'balances']);
+$router->get('/inventory/balances/export', [$inventoryExport, 'balances']);
 $router->get('/inventory/trace', [$inventory, 'trace']);
 $router->get('/health', [$dashboard, 'health']);
 

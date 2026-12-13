@@ -99,6 +99,7 @@ HTML;
         }
 
         $rows = $this->balanceRows($this->inventory->stockBalances());
+        $exportUrl = htmlspecialchars(App::url('/inventory/balances/export'), ENT_QUOTES, 'UTF-8');
         $sidebar = Sidebar::render();
 
         $body = <<<HTML
@@ -110,6 +111,7 @@ HTML;
     <p class="muted">按物料和仓库汇总当前库存数量，用于发现短缺、负库存和补货需求。</p>
     <section class="table-panel">
       <h2>余额列表</h2>
+      <p><a class="text-link" href="{$exportUrl}">导出按全部库存流水计算的余额（Excel XML）</a></p>
       <table>
         <thead><tr><th>物料编码</th><th>物料名称</th><th>仓库编码</th><th>仓库名称</th><th>当前库存</th></tr></thead>
         <tbody>{$rows}</tbody>

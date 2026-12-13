@@ -42,6 +42,7 @@ Implemented so far:
 - Production work order foundation with material issue and finished-goods receipt.
 - Inventory transaction page for inbound, outbound, and adjustment records.
 - Stock balance page by material and warehouse.
+- [Excel XML downloads for materials, warehouses, and stock balances](#excel-xml-downloads).
 - Batch traceability page.
 - Basic material shortage analysis for planned work orders.
 - Purchasing suggestion page generated from shortage analysis, with conversion to purchase order drafts.
@@ -56,7 +57,7 @@ Implemented so far:
 
 Not implemented yet:
 
-- Excel import/export for master data.
+- Excel import for master data and Excel export for BOM data.
 - Multi-level BOM expansion, BOM approval, and effective-date control.
 - Sales delivery tracking and stronger sales order status control.
 - Fine-grained purchase workflow audit trail and permission policy.
@@ -64,6 +65,15 @@ Not implemented yet:
 - Cost reports.
 - Data-scope permission controls and operation audit logs.
 - Production hardening, installer flow, and upgrade tooling.
+
+## Excel XML downloads
+
+登录后，在「物料档案」「仓库档案」或「库存余额」页面点击 Excel XML 导出链接。下载的是可用桌面 Microsoft Excel 打开的 XML Spreadsheet 2003（.xml）文件。需要 .xlsx 时，可在 Excel 中打开文件后另存为 Excel 工作簿。
+
+- 物料和仓库导出包含全部档案（含停用记录），忽略页面搜索条件。
+- 库存余额导出根据全部库存流水按物料和仓库汇总；出库扣减，入库和调整增加。文件保留负余额，不包含相抵后为零的行。导出可能与页面列表不同，因为页面读取最近 100 条流水。
+- 编码以文本保留前导零。超过 Excel 15 位有效数字的库存数量也以文本保存，以保留精度。每个文件使用中文列标题。
+- 每个工作表最多容纳 65,535 条数据和一行表头。结果超过上限时会报错，不会下载截断的表格。
 
 ## Technology
 
@@ -158,7 +168,7 @@ See [ROADMAP.md](ROADMAP.md).
 Near-term priorities:
 
 1. Strengthen work order and purchase order status control.
-2. Excel import/export for material, warehouse, and BOM data.
+2. Excel import for materials and warehouses, and Excel import/export for BOM data.
 3. Add purchase workflow audit trail and finer-grained permission policy.
 4. Add cost visibility for work order material usage.
 5. Add data-scope permissions and operation audit logs.
