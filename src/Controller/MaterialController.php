@@ -36,6 +36,7 @@ final class MaterialController
         $csrf = htmlspecialchars($session->csrfToken(), ENT_QUOTES, 'UTF-8');
         $action = htmlspecialchars(App::url('/materials'), ENT_QUOTES, 'UTF-8');
         $searchAction = htmlspecialchars(App::url('/materials'), ENT_QUOTES, 'UTF-8');
+        $exportUrl = htmlspecialchars(App::url('/materials/export'), ENT_QUOTES, 'UTF-8');
         $queryValue = htmlspecialchars($query, ENT_QUOTES, 'UTF-8');
         $sidebar = Sidebar::render();
 
@@ -73,6 +74,7 @@ final class MaterialController
     </section>
     <section class="table-panel">
       <h2>物料列表</h2>
+      <p><a class="text-link" href="{$exportUrl}">导出全部物料（Excel XML）</a></p>
       <table>
         <thead><tr><th>编码</th><th>名称</th><th>规格</th><th>单位</th><th>属性</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>{$rows}</tbody>
